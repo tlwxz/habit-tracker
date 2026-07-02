@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>成就管理 - 习惯养成系统</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div th:replace="admin/dashboard :: nav"></div>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="font-weight-bold mb-1"><i class="fas fa-trophy mr-2 text-warning"></i>成就徽章管理</h3>
+            <p class="text-muted mb-0">配置成就徽章与获取条件</p>
+        </div>
+        <button class="btn btn-primary" data-toggle="modal" data-target="#addModal">
+            <i class="fas fa-plus mr-1"></i> 新增成就
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th>图标</th>
+                    <th>名称</th>
+                    <th>描述</th>
+                    <th>条件</th>
+                    <th>稀有度</th>
+                    <th style="width:160px">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${achievements}">
+                    <td><i th:class="'fas fa-' + ${a.icon} + ' fa-2x text-primary'"></i></td>
+                    <td><strong th:text="${a.name}"></strong></td>
+                    <td th:text="${a.description}"></td>
+                    <td><span class="badge badge-info" th:text="${a.requirementType} + ' ≥ ' + ${a.requirementValue}"></span></td>
+                    <td>
+                        <span class="badge px-3 py-1"
+                              th:classappend="${a.rarity eq '传说' ? 'badge-legend' :
+                                              a.rarity eq '史诗' ? 'badge-epic' :
+                                              a.rarity eq '稀有' ? 'badge-rare' : 'badge-common'}"
+                              th:text="${a.rarity}"></span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-warning mr-1"
+                                data-toggle="modal" data-target="#editModal"
+                                th:onclick="'loadAchievement(' + ${a.id} + ')'">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <a th:href="@{/admin/achievements/delete/{id}(id=${a.id})}"
+                           class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('确定删除该成就？')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(achievements)}">
+                    <td colspan="6" class="text-center text-muted py-4">暂无成就，请添加</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 新增模态框 -->
+    <div class="modal fade" id="addModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <form th:action="@{/admin/achievements/add}" method="post" enctype="multipart/form-data">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-plus-circle mr-2 text-primary"></i>新增成就</h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>名称</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea name="description" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>绑定行为类型</label>
+                            <select name="behaviorTypeId" class="form-control">
+                                <option value="">请选择行为类型</option>
+                                <option th:each="type : ${behaviorTypes}" th:value="${type.id}" th:text="${type.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>图标文件</label>
+                            <input type="file" name="iconFile" class="form-control-file" required>
+                        </div>
+                        <div class="form-group">
+                            <label>条件类型</label>
+                            <select name="requirementType" class="form-control" required>
+                                <option value="DAYS">坚持天数</option>
+                                <option value="COUNT">次数</option>
+                                <option value="QUANTITY">总计</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>条件数值</label>
+                            <input type="number" name="requirementValue" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>稀有度</label>
+                            <select name="rarity" class="form-control">
+                                <option>普通</option>
+                                <option>稀有</option>
+                                <option>史诗</option>
+                                <option>传说</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> 保存</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 编辑模态框 -->
+    <div class="modal fade" id="editModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <form id="editForm" method="post" enctype="multipart/form-data">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-edit mr-2 text-warning"></i>编辑成就</h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="id" id="achievementId">
+                        <div class="form-group">
+                            <label>名称</label>
+                            <input type="text" name="name" class="form-control" id="achievementName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea name="description" class="form-control" rows="2" id="achievementDescription"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>绑定行为类型</label>
+                            <select name="behaviorTypeId" class="form-control" id="behaviorTypeId">
+                                <option value="">请选择行为类型</option>
+                                <option th:each="type : ${behaviorTypes}" th:value="${type.id}" th:text="${type.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>图标文件（留空则不修改）</label>
+                            <input type="file" name="iconFile" class="form-control-file">
+                        </div>
+                        <div class="form-group">
+                            <label>条件类型</label>
+                            <select name="requirementType" class="form-control" id="requirementType" required>
+                                <option value="DAYS">坚持天数</option>
+                                <option value="COUNT">次数</option>
+                                <option value="QUANTITY">总计</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>条件数值</label>
+                            <input type="number" name="requirementValue" class="form-control" id="requirementValue" required>
+                        </div>
+                        <div class="form-group">
+                            <label>稀有度</label>
+                            <select name="rarity" class="form-control" id="rarity">
+                                <option>普通</option>
+                                <option>稀有</option>
+                                <option>史诗</option>
+                                <option>传说</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> 保存修改</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/jquery.min.js}"></script>
+<script th:src="@{/js/bootstrap.min.js}"></script>
+<script>
+    $(function () {
+        window.loadAchievement = function (id) {
+            $.get('/admin/achievements/edit/' + id, function (data) {
+                $('#achievementId').val(data.id);
+                $('#achievementName').val(data.name);
+                $('#achievementDescription').val(data.description);
+                $('#behaviorTypeId').val(data.behaviorTypeId);
+                $('#requirementType').val(data.requirementType);
+                $('#requirementValue').val(data.requirementValue);
+                $('#rarity').val(data.rarity);
+            });
+        };
+
+        $('#editForm').on('submit', function (e) {
+            e.preventDefault();
+            $.ajax({
+                url: '/admin/achievements/update',
+                type: 'POST',
+                data: new FormData(this),
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.success) {
+                        alert('更新成功');
+                        location.reload();
+                    } else {
+                        alert('更新失败：' + response.message);
+                    }
+                },
+                error: function () { alert('网络错误'); }
+            });
+        });
+    });
+</script>
+</body>
+</html>

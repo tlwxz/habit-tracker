@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/header :: commonHead('我的记录')"></head>
+<body>
+<div th:replace="common/header :: navbar"></div>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="font-weight-bold mb-1"><i class="fas fa-list mr-2 text-primary"></i>我的打卡记录</h3>
+            <p class="text-muted mb-0">每一次坚持，都值得被看见</p>
+        </div>
+        <a th:href="@{/record/add}" class="btn btn-primary">
+            <i class="fas fa-plus mr-1"></i> 新增记录
+        </a>
+    </div>
+
+    <!-- 空状态 -->
+    <div th:if="${records.empty}" class="empty-state card">
+        <div class="card-body">
+            <i class="fas fa-clipboard-list fa-5x mb-3" style="opacity:.3"></i>
+            <h5>暂无打卡记录</h5>
+            <p class="text-muted">快去添加第一条打卡吧！</p>
+            <a th:href="@{/record/add}" class="btn btn-primary btn-lg mt-2">
+                <i class="fas fa-plus-circle mr-1"></i> 开始打卡
+            </a>
+        </div>
+    </div>
+
+    <!-- 记录卡片网格 -->
+    <div class="row" th:if="${!records.empty}">
+        <div th:each="rec : ${records}" class="col-lg-4 col-md-6 mb-4 animate-in">
+            <div class="card record-card h-100">
+                <div th:if="${rec.imageProof}">
+                    <img th:src="${rec.imageProof}" class="card-img-top" alt="打卡图片">
+                </div>
+                <div th:unless="${rec.imageProof}" class="card-img-top d-flex align-items-center justify-content-center"
+                     style="height:120px;background:var(--gray-100)">
+                    <i class="fas fa-image fa-3x" style="color:var(--gray-300)"></i>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center mr-2"
+                             style="width:36px;height:36px;background:var(--primary-light);color:var(--primary)">
+                            <i th:if="${rec.behaviorType != null}" th:class="'fas fa-' + ${rec.behaviorType.icon}"></i>
+                            <i th:unless="${rec.behaviorType != null}" class="fas fa-star"></i>
+                        </div>
+                        <div>
+                            <strong th:if="${rec.behaviorType != null}" th:text="${rec.behaviorType.name}">阅读</strong>
+                            <strong th:unless="${rec.behaviorType != null}">未分类</strong>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-primary font-weight-bold h5 mb-0"
+                              th:text="${rec.quantity} + ' ' + (${rec.unit} ?: '')">5 页</span>
+                        <small class="text-muted" th:text="${#temporals.format(rec.recordDate, 'yyyy-MM-dd')}">2024-12-06</small>
+                    </div>
+                    <p th:if="${rec.description}" class="card-text text-muted small mt-2 mb-0"
+                       th:text="${rec.description}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="common/footer :: footer"></div>
+</body>
+</html>

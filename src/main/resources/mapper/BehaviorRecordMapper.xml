@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.habittracker.mapper.BehaviorRecordMapper">
+
+    <!-- 1. 总行数统计 -->
+    <select id="countAll" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM behavior_records
+    </select>
+
+    <!-- 2. 插入 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO behavior_records(user_id, behavior_type_id, quantity, unit,
+                                     description, image_proof, record_date, created_at)
+        VALUES(#{userId}, #{behaviorTypeId}, #{quantity}, #{unit},
+               #{description}, #{imageProof}, #{recordDate}, NOW())
+    </insert>
+
+    <!-- 3. 结果映射 -->
+    <resultMap id="BehaviorRecordResult" type="com.habittracker.entity.BehaviorRecord">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="behaviorTypeId" column="behavior_type_id"/>
+        <result property="quantity" column="quantity"/>
+        <result property="unit" column="unit"/>
+        <result property="description" column="description"/>
+        <result property="imageProof" column="image_proof"/>
+        <result property="recordDate" column="record_date"/>
+        <result property="createdAt" column="created_at"/>
+
+        <association property="behaviorType" javaType="com.habittracker.entity.BehaviorType">
+            <id property="id" column="behavior_type_id"/>
+            <result property="name" column="behaviorTypeName"/>
+            <result property="icon" column="behaviorTypeIcon"/>
+        </association>
+    </resultMap>
+
+    <!-- 4. 列表查询 -->
+    <select id="findByUserId" resultMap="BehaviorRecordResult">
+        SELECT br.*,
+               bt.name AS behaviorTypeName,
+               bt.icon  AS behaviorTypeIcon
+        FROM behavior_records br
+                 JOIN behavior_types bt ON br.behavior_type_id = bt.id
+        WHERE br.user_id = #{userId}
+        ORDER BY br.record_date DESC
+    </select>
+
+    <!-- 5. 每周统计：保证永远返回一行，date 用 COALESCE 兜底当前时间 -->
+    <select id="weeklyStat" resultType="map">
+        SELECT
+            COALESCE(UNIX_TIMESTAMP(DATE(NOW())) * 1000,
+                     UNIX_TIMESTAMP(CURDATE()) * 1000)          AS date,
+            COALESCE(SUM(quantity), 0)                          AS count
+        FROM behavior_records
+        WHERE user_id = #{userId}
+          AND record_date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+    </select>
+
+    <!-- 6. 30 天每日统计 -->
+    <select id="monthlyStat" resultType="map">
+        SELECT COUNT(*) AS count, DATE(record_date) AS date
+        FROM behavior_records
+        WHERE user_id = #{userId}
+          AND record_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+        GROUP BY DATE(record_date)
+    </select>
+
+    <select id="countByBehaviorTypeId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM behavior_records WHERE behavior_type_id = #{id}
+    </select>
+
+    <select id="sumQuantityByUserAndType" resultType="java.math.BigDecimal">
+        SELECT SUM(quantity) FROM behavior_records
+        WHERE user_id = #{userId} AND behavior_type_id = #{behaviorTypeId}
+    </select>
+
+    <!-- 新增：按用户和行为类型统计记录数量 -->
+    <select id="countByUserAndType" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM behavior_records
+        WHERE user_id = #{userId} AND behavior_type_id = #{behaviorTypeId}
+    </select>
+
+</mapper>

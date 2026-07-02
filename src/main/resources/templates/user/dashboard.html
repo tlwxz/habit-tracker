@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/header :: commonHead('用户中心')"></head>
+<body>
+<!-- 导航栏 -->
+<div th:replace="common/header :: navbar"></div>
+
+<div class="container mt-4">
+    <!-- 欢迎横幅 -->
+    <div class="page-hero rounded-lg px-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2>👋 欢迎回来，<strong th:text="${session.loginUser.username}">用户</strong>！</h2>
+                <p class="mb-0 mt-2" style="opacity:.85">坚持的力量，让每一天都闪闪发光</p>
+            </div>
+            <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                <a th:href="@{/record/add}" class="btn btn-light btn-lg font-weight-bold">
+                    <i class="fas fa-plus-circle mr-2"></i> 立即打卡
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- 左侧：个人卡片 -->
+        <div class="col-lg-3 col-md-4 mb-4 animate-in" style="animation-delay:.1s">
+            <div class="card text-center">
+                <div class="card-body py-4">
+                    <img th:src="${session.loginUser.avatar} + '?t=' + ${#dates.createNow().getTime()}"
+                         class="avatar avatar-lg mb-3" alt="头像">
+                    <h5 class="font-weight-bold" th:text="${session.loginUser.username}">用户名</h5>
+                    <p class="text-muted small" th:text="${session.loginUser.email}"></p>
+                    <span class="badge badge-primary px-3 py-1">活跃用户</span>
+                    <hr>
+                    <a th:href="@{/user/profile}" class="btn btn-outline-primary btn-sm btn-block">
+                        <i class="fas fa-cog mr-1"></i> 编辑资料
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：内容区 -->
+        <div class="col-lg-9 col-md-8">
+            <!-- 快速统计 -->
+            <div class="row">
+                <div class="col-md-4 mb-4 animate-in" style="animation-delay:.15s">
+                    <div class="card stat-card stat-success">
+                        <div class="card-body">
+                            <i class="fas fa-calendar-week stat-icon"></i>
+                            <div class="stat-value" th:text="${weeklyCount}">0</div>
+                            <div class="stat-label">本周打卡</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4 animate-in" style="animation-delay:.2s">
+                    <div class="card stat-card stat-info">
+                        <div class="card-body">
+                            <i class="fas fa-calendar-alt stat-icon"></i>
+                            <div class="stat-value" th:text="${monthlyCount}">0</div>
+                            <div class="stat-label">本月打卡</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4 animate-in" style="animation-delay:.25s">
+                    <div class="card stat-card stat-warning">
+                        <div class="card-body">
+                            <i class="fas fa-trophy stat-icon"></i>
+                            <div class="stat-value" th:text="${achievementCount}">0</div>
+                            <div class="stat-label">获得成就</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 最近记录 -->
+            <div class="card animate-in" style="animation-delay:.3s">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-history mr-2 text-primary"></i>最近打卡记录</h5>
+                    <a th:href="@{/record/list}" class="btn btn-sm btn-outline-primary">查看全部 <i class="fas fa-arrow-right ml-1"></i></a>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#lists.isEmpty(recentRecords)}" class="empty-state">
+                        <i class="fas fa-clipboard-list fa-4x"></i>
+                        <p class="mt-3">暂无记录，快去添加第一条吧！</p>
+                        <a th:href="@{/record/add}" class="btn btn-primary mt-2">
+                            <i class="fas fa-plus mr-1"></i> 添加记录
+                        </a>
+                    </div>
+                    <div th:if="${!#lists.isEmpty(recentRecords)}" class="list-group list-group-flush">
+                        <div th:each="r,stat : ${recentRecords}"
+                             class="list-group-item border-0 px-0 py-3 d-flex align-items-center">
+                            <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mr-3"
+                                 style="width:40px;height:40px;color:#fff;font-weight:700;font-size:.9rem;flex-shrink:0"
+                                 th:text="${stat.index + 1}">1</div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong th:if="${r.behaviorType != null}" th:text="${r.behaviorType.name}">行为</strong>
+                                    <strong th:unless="${r.behaviorType != null}">未分类</strong>
+                                    <small class="text-muted" th:text="${#temporals.format(r.recordDate, 'MM-dd')}">12-06</small>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <span class="text-primary font-weight-bold" th:text="${r.quantity} + ' ' + (${r.unit} ?: '')">5 页</span>
+                                    <small th:if="${r.description}" class="text-muted" th:text="${r.description}"></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 页脚 -->
+<div th:replace="common/footer :: footer"></div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>用户注册 - 习惯养成系统</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-page">
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-lg-5 col-md-7">
+            <div class="text-center mb-4">
+                <i class="fas fa-user-plus fa-3x text-white mb-3" style="opacity:.9"></i>
+                <h2 class="text-white font-weight-bold">加入我们</h2>
+                <p class="text-white" style="opacity:.75">开启你的习惯养成之旅</p>
+            </div>
+
+            <div class="card shadow-lg border-0" style="border-radius:1.25rem">
+                <div class="card-body p-4 p-lg-5">
+                    <h4 class="text-center font-weight-bold mb-4">用户注册</h4>
+
+                    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+                    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+                    <form th:action="@{/user/register}" th:object="${user}" method="post" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label><i class="fas fa-user mr-1"></i> 用户名</label>
+                            <input type="text" class="form-control" th:field="*{username}"
+                                   placeholder="3-20个字符" required minlength="3" maxlength="20">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-lock mr-1"></i> 密码</label>
+                            <input type="password" class="form-control" th:field="*{password}"
+                                   placeholder="至少6位密码" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope mr-1"></i> 邮箱</label>
+                            <input type="email" class="form-control" th:field="*{email}"
+                                   placeholder="your@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-phone mr-1"></i> 手机号</label>
+                            <input type="text" class="form-control" th:field="*{phone}"
+                                   placeholder="13800138000" pattern="1[3-9]\d{9}">
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg btn-block mt-3">
+                            <i class="fas fa-check-circle mr-2"></i> 创建账户
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <span class="text-muted">已有账号？</span>
+                        <a th:href="@{/user/login}" class="font-weight-bold">立即登录 <i class="fas fa-arrow-right ml-1"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/jquery.min.js}"></script>
+<script th:src="@{/js/bootstrap.min.js}"></script>
+</body>
+</html>

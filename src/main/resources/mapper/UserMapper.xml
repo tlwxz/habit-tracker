@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.habittracker.mapper.UserMapper">
+
+    <!-- 注册用户 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users(username, password, email, phone, created_at, updated_at)
+        VALUES(#{username}, #{password}, #{email}, #{phone}, NOW(), NOW())
+    </insert>
+
+    <!-- 根据用户名查询 -->
+    <select id="findByUsername" resultType="com.habittracker.entity.User">
+        SELECT * FROM users WHERE username = #{username}
+    </select>
+
+    <!-- 根据 ID 查询 -->
+    <select id="findById" resultType="com.habittracker.entity.User">
+        SELECT * FROM users WHERE id = #{id}
+    </select>
+
+    <!-- 更新头像 -->
+    <update id="updateAvatar">
+        UPDATE users SET avatar = #{avatar} WHERE id = #{id}
+    </update>
+
+    <!-- 最近 7 天行为次数 -->
+    <select id="countInWeek" resultType="int">
+        SELECT COUNT(*)
+        FROM behavior_records
+        WHERE user_id = #{userId}
+          AND record_date BETWEEN CURDATE() - INTERVAL 7 DAY AND CURDATE()
+    </select>
+
+    <!-- 最近 30 天行为次数 -->
+    <select id="countInMonth" resultType="int">
+        SELECT COUNT(*)
+        FROM behavior_records
+        WHERE user_id = #{userId}
+          AND record_date BETWEEN CURDATE() - INTERVAL 30 DAY AND CURDATE()
+    </select>
+
+    <!-- 已获得成就数 -->
+    <select id="achievementCount" resultType="int">
+        SELECT COUNT(*)
+        FROM user_achievements
+        WHERE user_id = #{userId}
+    </select>
+
+    <!-- 用户总数 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM users
+    </select>
+
+    <!-- 今日活跃用户数 -->
+    <select id="countActiveToday" resultType="int">
+        SELECT COUNT(DISTINCT user_id)
+        FROM behavior_records
+        WHERE record_date = CURDATE()
+    </select>
+
+    <!-- 最近行为记录 -->
+    <select id="findRecentRecords" resultType="com.habittracker.entity.BehaviorRecord">
+        SELECT * FROM behavior_records
+        WHERE user_id = #{userId}
+        ORDER BY created_at DESC
+            LIMIT #{limit}
+    </select>
+
+    <!-- 最活跃用户 -->
+    <select id="findMostActiveUsers" resultType="com.habittracker.entity.User">
+        SELECT u.*, COUNT(br.id) AS record_count
+        FROM users u
+                 LEFT JOIN behavior_records br ON u.id = br.user_id
+        GROUP BY u.id
+        ORDER BY record_count DESC
+            LIMIT #{limit}
+    </select>
+
+    <!-- 活跃度统计：返回多条，与 Mapper 接口一致 -->
+    <select id="activityStatistics" resultType="map">
+        SELECT
+            DATE(record_date) AS recordDate,
+            COUNT(*)          AS count
+        FROM behavior_records
+        GROUP BY DATE(record_date)
+        ORDER BY recordDate
+    </select>
+
+    <!-- 用户活跃度排行：返回 Map -->
+    <select id="findActiveUsers" resultType="map">
+        SELECT u.username,
+               IFNULL(w.cnt,0)  AS weeklyCount,
+               IFNULL(m.cnt,0)  AS monthlyCount,
+               IFNULL(a.cnt,0)  AS achievementCount,
+               DATE_FORMAT(u.updated_at,'%m-%d %H:%i') AS lastActive
+        FROM users u
+                 LEFT JOIN (SELECT user_id, COUNT(*) AS cnt
+                            FROM behavior_records
+                            WHERE record_date BETWEEN CURDATE()-INTERVAL 7 DAY AND CURDATE()
+                            GROUP BY user_id) w ON u.id = w.user_id
+                 LEFT JOIN (SELECT user_id, COUNT(*) AS cnt
+                            FROM behavior_records
+                            WHERE record_date BETWEEN CURDATE()-INTERVAL 30 DAY AND CURDATE()
+                            GROUP BY user_id) m ON u.id = m.user_id
+                 LEFT JOIN (SELECT user_id, COUNT(*) AS cnt
+                            FROM user_achievements
+                            GROUP BY user_id) a ON u.id = a.user_id
+        ORDER BY (IFNULL(w.cnt,0)+IFNULL(m.cnt,0)) DESC, u.id ASC
+            LIMIT #{limit}
+    </select>
+
+</mapper>

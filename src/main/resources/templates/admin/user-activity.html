@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>用户活跃度 - 习惯养成系统</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div th:replace="admin/dashboard :: nav"></div>
+
+<div class="container mt-4">
+    <div class="mb-4">
+        <h3 class="font-weight-bold mb-1"><i class="fas fa-users mr-2 text-success"></i>用户活跃度排行</h3>
+        <p class="text-muted mb-0">查看用户打卡活跃数据</p>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th style="width:80px">排名</th>
+                    <th>用户名</th>
+                    <th>本周打卡</th>
+                    <th>本月打卡</th>
+                    <th>获得成就</th>
+                    <th>最后活跃</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u,stat : ${activeUsers}">
+                    <td>
+                        <span th:if="${stat.count == 1}" class="badge badge-warning px-2 py-1">
+                            <i class="fas fa-crown"></i> 1
+                        </span>
+                        <span th:unless="${stat.count == 1}" class="text-muted" th:text="${stat.count}"></span>
+                    </td>
+                    <td><strong th:text="${u.username}"></strong></td>
+                    <td><span class="badge badge-success" th:text="${u.weeklyCount}"></span></td>
+                    <td><span class="badge badge-info" th:text="${u.monthlyCount}"></span></td>
+                    <td><span class="badge badge-warning" th:text="${u.achievementCount}"></span></td>
+                    <td><small class="text-muted" th:text="${u.lastActive}"></small></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(activeUsers)}">
+                    <td colspan="6" class="text-center text-muted py-4">暂无用户活跃数据</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 图表预留区域 -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-chart-area mr-2 text-primary"></i>活跃趋势（可接入 Chart.js）</h5>
+        </div>
+        <div class="card-body text-center py-5">
+            <i class="fas fa-chart-line fa-4x mb-3" style="color:var(--gray-300)"></i>
+            <p class="text-muted">接入 ECharts 或 Chart.js 即可展示活跃趋势图</p>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/jquery.min.js}"></script>
+<script th:src="@{/js/bootstrap.min.js}"></script>
+</body>
+</html>

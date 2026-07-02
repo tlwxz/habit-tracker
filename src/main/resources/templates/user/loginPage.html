@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>用户登录 - 习惯养成系统</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-page">
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-lg-5 col-md-7">
+            <!-- Logo 区 -->
+            <div class="text-center mb-4">
+                <i class="fas fa-seedling fa-3x text-white mb-3" style="opacity:.9"></i>
+                <h2 class="text-white font-weight-bold">习惯养成系统</h2>
+                <p class="text-white" style="opacity:.75">每天进步一点点</p>
+            </div>
+
+            <div class="card shadow-lg border-0" style="border-radius:1.25rem">
+                <div class="card-body p-4 p-lg-5">
+                    <h4 class="text-center font-weight-bold mb-4">用户登录</h4>
+
+                    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+                    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+                    <form th:action="@{/user/login}" method="post">
+                        <div class="form-group">
+                            <label><i class="fas fa-user mr-1"></i> 用户名</label>
+                            <input type="text" name="username" class="form-control form-control-lg"
+                                   placeholder="请输入用户名" required autofocus>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-lock mr-1"></i> 密码</label>
+                            <input type="password" name="password" class="form-control form-control-lg"
+                                   placeholder="请输入密码" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-shield-alt mr-1"></i> 验证码</label>
+                            <div class="input-group">
+                                <input type="text" name="captcha" class="form-control"
+                                       placeholder="请输入验证码" required style="flex:1">
+                                <div class="input-group-append">
+                                    <img th:src="@{/captcha}" id="captchaImage"
+                                         class="captcha-image" alt="验证码" onclick="refreshCaptcha()"
+                                         style="height:45px; cursor:pointer; border-radius:0 .5rem .5rem 0">
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">点击右侧图片可刷新验证码</small>
+                        </div>
+                        <input type="hidden" name="captchaId" th:value="${captchaId}">
+                        <button type="submit" class="btn btn-primary btn-lg btn-block mt-3">
+                            <i class="fas fa-sign-in-alt mr-2"></i> 立即登录
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <span class="text-muted">还没有账号？</span>
+                        <a th:href="@{/user/register}" class="font-weight-bold">立即注册 <i class="fas fa-arrow-right ml-1"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-center text-white mt-4" style="opacity:.6; font-size:.85rem">
+                <i class="far fa-copyright"></i> 2025 习惯养成系统
+            </p>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/jquery.min.js}"></script>
+<script th:src="@{/js/bootstrap.min.js}"></script>
+<script>
+    function refreshCaptcha() {
+        document.getElementById('captchaImage').src = '/captcha?' + new Date().getTime();
+    }
+</script>
+</body>
+</html>

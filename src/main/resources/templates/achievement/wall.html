@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/header :: commonHead('成就墙')"></head>
+<body>
+<div th:replace="common/header :: navbar"></div>
+
+<!-- 成就页头 -->
+<div class="wall-header">
+    <div class="container text-center">
+        <h2 class="font-weight-bold display-4 mb-2"><i class="fas fa-crown mr-2"></i>成就墙</h2>
+        <p class="lead mb-0" style="opacity:.85">每一次坚持，都值得被记录</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <!-- 统计概览 -->
+    <div class="row mb-4 animate-in">
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card stat-success">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle stat-icon"></i>
+                    <div class="stat-value" th:text="${earnedCount}">0</div>
+                    <div class="stat-label">已获得</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card" style="background:var(--gray-100);color:var(--gray-600)">
+                <div class="card-body text-center">
+                    <i class="fas fa-lock stat-icon"></i>
+                    <div class="stat-value" th:text="${totalCount - earnedCount}">0</div>
+                    <div class="stat-label">未获得</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card stat-info">
+                <div class="card-body text-center">
+                    <i class="fas fa-percentage stat-icon"></i>
+                    <div class="stat-value">
+                        <th:block th:with="rate=${totalCount == 0 ? 0 : earnedCount * 100 / totalCount}">
+                            <span th:text="${rate}">0</span>%
+                        </th:block>
+                    </div>
+                    <div class="stat-label">完成率</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 过滤按钮 -->
+    <div class="text-center mb-4 animate-in" style="animation-delay:.1s">
+        <div class="btn-group">
+            <button class="btn btn-outline-primary active" onclick="filterCard('all'); setActiveBtn(this)">全部</button>
+            <button class="btn btn-outline-success" onclick="filterCard('true'); setActiveBtn(this)">已获得</button>
+            <button class="btn btn-outline-secondary" onclick="filterCard('false'); setActiveBtn(this)">未获得</button>
+        </div>
+    </div>
+
+    <!-- 成就卡片 -->
+    <div class="row" id="cardContainer">
+        <div th:each="ach : ${achievements}" class="col-lg-3 col-md-4 col-sm-6 mb-4 card-item animate-in"
+             th:attr="data-earned=${ach.earned}">
+            <div class="card achievement-card"
+                 th:classappend="${ach.earned} ? 'earned shadow-lg' : 'not-earned shadow'">
+                <div class="card-body text-center p-4">
+                    <div class="achievement-icon mb-3">
+                        <i th:class="|fas fa-${ach.icon} fa-3x|"></i>
+                    </div>
+                    <h5 class="card-title font-weight-bold" th:text="${ach.name}">成就名称</h5>
+                    <p class="card-text small mb-3" th:text="${ach.description}">描述</p>
+                    <span class="badge px-3 py-1"
+                          th:classappend="${ach.rarity eq '传说' ? 'badge-legend' :
+                                          ach.rarity eq '史诗' ? 'badge-epic' :
+                                          ach.rarity eq '稀有' ? 'badge-rare' : 'badge-common'}"
+                          th:text="${ach.rarity}">稀有度</span>
+
+                    <!-- 已获得标识 -->
+                    <div th:if="${ach.earned}" class="mt-3">
+                        <span class="badge badge-light px-3 py-1">
+                            <i class="fas fa-check mr-1"></i> 已获得
+                        </span>
+                    </div>
+                    <div th:unless="${ach.earned}" class="mt-3 text-muted">
+                        <small><i class="fas fa-hourglass-half mr-1"></i>继续加油！</small>
+                    </div>
+
+                    <!-- 领取按钮 -->
+                    <div th:if="${!ach.earned}" class="mt-3">
+                        <button class="btn btn-success btn-sm claim-btn" th:data-aid="${ach.id}">
+                            <i class="fas fa-gift mr-1"></i> 领取成就
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 空状态 -->
+    <div th:if="${#lists.isEmpty(achievements)}" class="empty-state card">
+        <div class="card-body">
+            <i class="fas fa-trophy fa-5x mb-3" style="opacity:.3"></i>
+            <h5>还没有任何成就</h5>
+            <p class="text-muted">快去打卡，解锁你的第一个成就吧！</p>
+            <a th:href="@{/record/add}" class="btn btn-primary btn-lg mt-2">
+                <i class="fas fa-plus-circle mr-1"></i> 开始打卡
+            </a>
+        </div>
+    </div>
+</div>
+
+<div th:replace="common/footer :: footer"></div>
+
+<script>
+    function filterCard(type) {
+        $('.card-item').each(function () {
+            var earned = $(this).attr('data-earned');
+            if (type === 'all' || earned === type) {
+                $(this).fadeIn(300);
+            } else {
+                $(this).fadeOut(300);
+            }
+        });
+    }
+
+    function setActiveBtn(btn) {
+        $('.btn-group .btn').removeClass('active');
+        $(btn).addClass('active');
+    }
+
+    $(function () {
+        $('#cardContainer').on('click', '.claim-btn', function () {
+            var $btn = $(this);
+            var achievementId = $btn.data('aid');
+            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>领取中…');
+            $.ajax({
+                url: '/achievement/claim/' + achievementId,
+                type: 'POST',
+                success: function (resp) {
+                    if (resp.success) {
+                        alert('🎉 成就领取成功！');
+                        location.reload();
+                    } else {
+                        alert('领取失败：' + resp.message);
+                        $btn.prop('disabled', false).html('<i class="fas fa-gift mr-1"></i> 领取成就');
+                    }
+                },
+                error: function () {
+                    alert('网络错误，请稍后再试');
+                    $btn.prop('disabled', false).html('<i class="fas fa-gift mr-1"></i> 领取成就');
+                }
+            });
+        });
+
+        filterCard('all');
+    });
+</script>
+</body>
+</html>

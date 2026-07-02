@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>操作日志 - 习惯养成系统</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div th:replace="admin/dashboard :: nav"></div>
+
+<div class="container mt-4">
+    <div class="mb-4">
+        <h3 class="font-weight-bold mb-1"><i class="fas fa-history mr-2 text-primary"></i>后台操作日志</h3>
+        <p class="text-muted mb-0">记录管理员的所有操作</p>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th style="width:170px"><i class="far fa-clock mr-1"></i> 时间</th>
+                    <th style="width:120px"><i class="fas fa-user mr-1"></i> 管理员</th>
+                    <th style="width:100px"><i class="fas fa-tag mr-1"></i> 操作类型</th>
+                    <th><i class="fas fa-info-circle mr-1"></i> 描述</th>
+                    <th style="width:130px"><i class="fas fa-map-marker-alt mr-1"></i> IP 地址</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${logs}">
+                    <td><small th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></small></td>
+                    <td><span class="badge badge-dark" th:text="${log.adminName}"></span></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${log.operationType == 'DELETE' ? 'badge-danger' :
+                                              log.operationType == 'UPDATE' ? 'badge-warning' :
+                                              log.operationType == 'CREATE' ? 'badge-success' : 'badge-info'}"
+                              th:text="${log.operationType}"></span>
+                    </td>
+                    <td th:text="${log.operationDesc}"></td>
+                    <td><code th:text="${log.ipAddress}" class="text-muted small"></code></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(logs)}">
+                    <td colspan="5" class="text-center text-muted py-4">暂无操作日志</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/jquery.min.js}"></script>
+<script th:src="@{/js/bootstrap.min.js}"></script>
+</body>
+</html>

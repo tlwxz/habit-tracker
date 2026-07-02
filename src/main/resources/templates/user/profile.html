@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/header :: commonHead('个人资料')"></head>
+<body>
+<div th:replace="common/header :: navbar"></div>
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb bg-transparent px-0">
+            <li class="breadcrumb-item"><a th:href="@{/user/dashboard}">首页</a></li>
+            <li class="breadcrumb-item active">个人资料</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- 左侧：头像卡片 -->
+        <div class="col-lg-4 col-md-5 mb-4 animate-in">
+            <div class="card text-center">
+                <div class="card-body py-4">
+                    <img id="avatarImg"
+                         th:src="${session.loginUser.avatar} + '?t=' + ${#dates.createNow().getTime()}"
+                         class="avatar avatar-lg mb-3" alt="头像">
+                    <h5 class="font-weight-bold" th:text="${session.loginUser.username}">用户名</h5>
+                    <p class="text-muted small" th:text="${session.loginUser.email}"></p>
+
+                    <hr>
+                    <div class="custom-file mt-2">
+                        <input type="file" class="custom-file-input" id="avatarFile" accept="image/*">
+                        <label class="custom-file-label" for="avatarFile">
+                            <i class="fas fa-camera mr-1"></i> 更换头像
+                        </label>
+                    </div>
+                    <small class="form-text text-muted mt-2">支持 JPG、PNG，建议 200x200</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：信息编辑 -->
+        <div class="col-lg-8 col-md-7 mb-4 animate-in" style="animation-delay:.15s">
+            <div class="card">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" id="profileTab" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" id="info-tab" data-toggle="tab" href="#info" role="tab">
+                                <i class="fas fa-user-edit mr-1"></i> 基本信息
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="pwd-tab" data-toggle="tab" href="#password" role="tab">
+                                <i class="fas fa-key mr-1"></i> 修改密码
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body p-4">
+                    <div class="tab-content">
+                        <!-- 基本信息 -->
+                        <div class="tab-pane fade show active" id="info" role="tabpanel">
+                            <form th:action="@{/user/profile/info}" method="post">
+                                <div class="form-group">
+                                    <label>用户名</label>
+                                    <input type="text" class="form-control bg-light"
+                                           th:value="${session.loginUser.username}" readonly>
+                                    <small class="form-text text-muted">用户名不可修改</small>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-envelope mr-1"></i> 邮箱</label>
+                                    <input type="email" name="email" class="form-control"
+                                           th:value="${session.loginUser.email}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-phone mr-1"></i> 手机号</label>
+                                    <input type="text" name="phone" class="form-control"
+                                           th:value="${session.loginUser.phone}" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save mr-1"></i> 保存修改
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- 修改密码 -->
+                        <div class="tab-pane fade" id="password" role="tabpanel">
+                            <form th:action="@{/user/profile/password}" method="post" onsubmit="return checkPwd();">
+                                <div class="form-group">
+                                    <label><i class="fas fa-lock mr-1"></i> 原密码</label>
+                                    <input type="password" name="oldPassword" class="form-control"
+                                           placeholder="请输入原密码" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-lock-open mr-1"></i> 新密码</label>
+                                    <input type="password" id="newPwd" name="newPassword" class="form-control"
+                                           placeholder="至少6位新密码" required minlength="6">
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-check-circle mr-1"></i> 确认新密码</label>
+                                    <input type="password" id="confirmPwd" name="confirmPassword" class="form-control"
+                                           placeholder="再次输入新密码" required minlength="6">
+                                </div>
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="fas fa-key mr-1"></i> 修改密码
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="common/footer :: footer"></div>
+
+<script>
+    /* 头像上传 */
+    $('#avatarFile').on('change', function () {
+        var file = this.files[0];
+        if (!file) return;
+        var formData = new FormData();
+        formData.append('file', file);
+
+        $.ajax({
+            url: '/user/uploadAvatar',
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (res) {
+                if (res.startsWith('success|')) {
+                    var newSrc = '/image/avatars/' + res.split('|')[1];
+                    $('#avatarImg').attr('src', newSrc + '?t=' + Date.now());
+                    alert('头像更新成功！');
+                } else {
+                    alert('上传失败：' + res.split('|')[1]);
+                }
+            }
+        });
+    });
+
+    /* 密码校验 */
+    window.checkPwd = function () {
+        var np = $('#newPwd').val();
+        var cp = $('#confirmPwd').val();
+        if (np !== cp) {
+            alert('两次新密码输入不一致！');
+            return false;
+        }
+        return true;
+    };
+
+    $(function () {
+        // 处理 hash 锚点
+        if (window.location.hash === '#password') {
+            $('#profileTab a[href="#password"]').tab('show');
+        }
+        // 文件名展示
+        $('.custom-file-input').on('change', function() {
+            var fileName = $(this).val().split('\\').pop();
+            $(this).next('.custom-file-label').text(fileName || '选择图片...');
+        });
+    });
+</script>
+</body>
+</html>

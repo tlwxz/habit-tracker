@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>行为类型管理 - 习惯养成系统</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div th:replace="admin/dashboard :: nav"></div>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="font-weight-bold mb-1"><i class="fas fa-tags mr-2 text-primary"></i>行为类型管理</h3>
+            <p class="text-muted mb-0">管理打卡行为类型与图标</p>
+        </div>
+        <button class="btn btn-primary" data-toggle="modal" data-target="#addModal">
+            <i class="fas fa-plus mr-1"></i> 新增类型
+        </button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>名称</th>
+                    <th>单位</th>
+                    <th>图标</th>
+                    <th>描述</th>
+                    <th style="width:160px">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${types}">
+                    <td th:text="${t.id}"></td>
+                    <td><strong th:text="${t.name}"></strong></td>
+                    <td><span class="badge badge-light" th:text="${t.unit}"></span></td>
+                    <td><i th:class="'fas fa-' + ${t.icon} + ' fa-lg text-primary'"></i></td>
+                    <td th:text="${t.description}"></td>
+                    <td>
+                        <a th:href="@{/admin/behavior-types/edit/{id}(id=${t.id})}"
+                           class="btn btn-sm btn-outline-warning mr-1"
+                           data-toggle="modal" data-target="#editModal"
+                           th:onclick="'loadBehaviorType(' + ${t.id} + ')'">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a th:href="@{/admin/behavior-types/delete/{id}(id=${t.id})}"
+                           class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('确定删除该行为类型？')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(types)}">
+                    <td colspan="6" class="text-center text-muted py-4">暂无行为类型，请添加</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 新增模态框 -->
+    <div class="modal fade" id="addModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form th:action="@{/admin/behavior-types/save}" method="post" enctype="multipart/form-data">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-plus-circle mr-2 text-primary"></i>新增行为类型</h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>名称</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>单位</label>
+                            <input type="text" name="unit" class="form-control" placeholder="如：页、分钟、次" required>
+                        </div>
+                        <div class="form-group">
+                            <label>图标文件</label>
+                            <input type="file" name="iconFile" class="form-control-file" required>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea name="description" class="form-control" rows="2" placeholder="简要描述该行为"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> 保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑模态框 -->
+    <div class="modal fade" id="editModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form id="editForm" method="post" enctype="multipart/form-data">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-edit mr-2 text-warning"></i>编辑行为类型</h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="id" id="behaviorTypeId">
+                        <div class="form-group">
+                            <label>名称</label>
+                            <input type="text" name="name" class="form-control" id="typeName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>单位</label>
+                            <input type="text" name="unit" class="form-control" id="typeUnit" required>
+                        </div>
+                        <div class="form-group">
+                            <label>图标文件（留空则不修改）</label>
+                            <input type="file" name="iconFile" class="form-control-file">
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea name="description" class="form-control" rows="2" id="typeDescription"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> 保存修改</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/jquery.min.js}"></script>
+<script th:src="@{/js/bootstrap.min.js}"></script>
+<script>
+    function loadBehaviorType(id) {
+        $.get('/admin/behavior-types/edit/' + id, function(data) {
+            $('#behaviorTypeId').val(data.id);
+            $('#typeName').val(data.name);
+            $('#typeUnit').val(data.unit);
+            $('#typeDescription').val(data.description);
+        });
+    }
+
+    $('#editForm').on('submit', function(e) {
+        e.preventDefault();
+        $.ajax({
+            url: '/admin/behavior-types/update',
+            type: 'POST',
+            data: new FormData(this),
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    alert('更新成功');
+                    location.reload();
+                } else {
+                    alert('更新失败：' + response.message);
+                }
+            },
+            error: function() { alert('网络错误'); }
+        });
+    });
+</script>
+</body>
+</html>

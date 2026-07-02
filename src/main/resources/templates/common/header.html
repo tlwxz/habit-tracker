@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="commonHead(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title th:text="${title} + ' - 习惯养成系统'">习惯养成系统</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<!-- 用户端导航栏 -->
+<nav th:fragment="navbar" class="navbar-app navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/user/dashboard}">
+            <i class="fas fa-seedling"></i> 习惯养成
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/record/add}"><i class="fas fa-plus-circle mr-1"></i> 添加记录</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/record/list}"><i class="fas fa-list mr-1"></i> 我的记录</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/record/statistics}"><i class="fas fa-chart-line mr-1"></i> 统计分析</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/achievement/wall}"><i class="fas fa-medal mr-1"></i> 成就墙</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/user/profile}"><i class="fas fa-user-circle mr-1"></i> 个人资料</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-danger" th:href="@{/user/logout}"><i class="fas fa-sign-out-alt mr-1"></i> 退出</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>
